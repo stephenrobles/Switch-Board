@@ -1,0 +1,254 @@
+import AppKit
+import Network
+import Observation
+
+/// The connection to one ATEM and everything the windows share.
+@Observable
+final class AppModel {
+    enum Connection: Equatable {
+        case disconnected, connecting, connected, reconnecting, refused
+    }
+
+    private(set) var connection = Connection.disconnected
+    private(set) var target: SwitcherTarget?
+    private(set) var address: String?
+    private(set) var state = SwitcherState()
+    /// What the status bar says: the last thing sent, or why nothing was.
+    private(set) var lastAction: LastAction?
+
+    private(set) var profile: SwitcherProfile
+    private(set) var catalog: ActionCatalog
+
+    let preferences = Preferences()
+    let discovery = AtemDiscovery()
+    let meters = AudioMeters()
+    let capture = CaptureManager()
+    @ObservationIgnored private(set) var shortcuts: ShortcutCenter!
+
+    struct LastAction: Equatable {
+        var title: String
+        var isProblem = false
+        let date = Date()
+    }
+
+    /// Set by the first window to appear, so shortcuts can open windows too.
+    @ObservationIgnored var openWindow: ((String) -> Void)?
+
+    @ObservationIgnored private var socket: AtemSocket?
+    /// Goes up with every connect, so late events from an earlier connection are ignored.
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var activity: NSObjectProtocol?
+    @ObservationIgnored private var clock: Timer?
+    @ObservationIgnored private var meterViewers = 0
+    @ObservationIgnored private var paced: [String: PacedSend] = [:]
+
+    var isReady: Bool { connection == .connected && state.isReady }
+
+    init() {
+        let profile = preferences.profile ?? .atemMiniPro
+        self.profile = profile
+        catalog = ActionCatalog(profile: profile)
+        shortcuts = ShortcutCenter(
+            store: ShortcutStore(),
+            titleOf: { [weak self] in self?.catalog[$0]?.title },
+            run: { [weak self] in self?.run(actionID: $0, isRepeat: $1) ?? false }
+        )
+    }
+
+    func start() {
+        shortcuts.start()
+        discovery.start()
+        if preferences.reconnectsAtLaunch, let last = preferences.lastTarget { connect(to: last) }
+    }
+
+    // MARK: - Connection
+
+    func connect(to target: SwitcherTarget) {
+        socket?.stop()
+        generation += 1
+        let generation = generation
+        self.target = target
+        address = nil
+        state = SwitcherState()
+        connection = .connecting
+        lastAction = nil
+        preferences.lastTarget = target
+
+        let socket = AtemSocket(endpoint: target.endpoint) { [weak self] event in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self, self.generation == generation else { return }
+                    self.handle(event)
+                }
+            }
+        }
+        self.socket = socket
+        socket.start()
+        if activity == nil {
+            // App Nap would slow the timers that keep the connection alive.
+            activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Connected to an ATEM")
+        }
+    }
+
+    func disconnect() {
+        generation += 1
+        socket?.stop()
+        socket = nil
+        target = nil
+        address = nil
+        connection = .disconnected
+        preferences.lastTarget = nil
+        stopClock()
+        meters.reset()
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+        activity = nil
+    }
+
+    private func handle(_ event: AtemSocket.Event) {
+        switch event {
+        case .connecting:
+            if connection == .refused { connection = .connecting }
+        case .established(let address):
+            state = SwitcherState()
+            self.address = address
+            connection = .connected
+            if meterViewers > 0 { socket?.send([ActionKind.sendAudioLevels(true)]) }
+            startClock()
+        case .commands(let commands):
+            let changed = state.apply(commands)
+            meters.apply(commands)
+            if changed, state.isReady { updateProfile() }
+        case .lost:
+            connection = .reconnecting
+            stopClock()
+            meters.reset()
+        case .refused:
+            connection = .refused
+        }
+    }
+
+    private func updateProfile() {
+        let new = state.profile
+        guard new != profile else { return }
+        profile = new
+        catalog = ActionCatalog(profile: new)
+        preferences.profile = new
+    }
+
+    /// The ATEM only reports how long it has been streaming or recording when asked.
+    private func startClock() {
+        stopClock()
+        clock = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if self.state.stream.isActive { self.socket?.send([ActionKind.requestStreamDuration]) }
+                if self.state.recording.isActive { self.socket?.send([ActionKind.requestRecordDuration]) }
+            }
+        }
+    }
+
+    private func stopClock() {
+        clock?.invalidate()
+        clock = nil
+    }
+
+    // MARK: - Actions
+
+    func perform(_ action: ActionKind) {
+        if case .app(let action) = action {
+            perform(action)
+            return
+        }
+        let title = catalog[action.id]?.title ?? "That action"
+        guard isReady else {
+            lastAction = LastAction(title: "Not connected: \(title) was not sent", isProblem: true)
+            return
+        }
+        let commands = action.commands(for: state)
+        socket?.send(commands)
+        lastAction = commands.isEmpty
+            ? LastAction(title: "\(title): nothing to change")
+            : LastAction(title: title)
+    }
+
+    /// Runs an action from its shortcut. Returns false when the ATEM has no such action.
+    private func run(actionID: String, isRepeat: Bool) -> Bool {
+        guard let item = catalog[actionID] else { return false }
+        if !isRepeat || item.kind.repeatsWhileHeld { perform(item.kind) }
+        return true
+    }
+
+    private func perform(_ action: AppAction) {
+        switch action {
+        case .showControls:
+            NSApp.activate()
+            openWindow?(WindowID.controls)
+        case .showMultiView:
+            if let window = WindowID.window(WindowID.multiview), window.isVisible {
+                window.close()
+            } else {
+                openWindow?(WindowID.multiview)
+            }
+        case .multiViewFullScreen:
+            if let window = WindowID.window(WindowID.multiview), window.isVisible {
+                window.toggleFullScreen(nil)
+            } else {
+                openWindow?(WindowID.multiview)
+                // The window exists only after SwiftUI has made it.
+                DispatchQueue.main.async { WindowID.window(WindowID.multiview)?.toggleFullScreen(nil) }
+            }
+        case .multiViewOnTop:
+            preferences.keepsMultiviewOnTop.toggle()
+        }
+    }
+
+    // MARK: - Sliders
+
+    func setTransitionPosition(_ fraction: Double) {
+        sendPaced("position", ActionKind.transitionPosition(Int(fraction * 10000)))
+    }
+
+    func setGain(_ gain: Int, for channel: AudioChannelID) {
+        sendPaced("gain.\(channel.input).\(channel.source)", ActionKind.audioGain(channel, gain))
+    }
+
+    func setMasterGain(_ gain: Int) {
+        sendPaced("gain.master", ActionKind.masterGain(gain))
+    }
+
+    private struct PacedSend {
+        var waiting: AtemCommand?
+    }
+
+    /// A drag makes far more changes than the ATEM needs. Sends at most 30 a second for each
+    /// slider, and always the last one.
+    private func sendPaced(_ key: String, _ command: AtemCommand) {
+        guard isReady else { return }
+        if paced[key] != nil {
+            paced[key]?.waiting = command
+            return
+        }
+        paced[key] = PacedSend()
+        socket?.send([command])
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(33)) { [self] in
+            let waiting = paced.removeValue(forKey: key)?.waiting
+            if let waiting { sendPaced(key, waiting) }
+        }
+    }
+
+    // MARK: - Audio meters
+
+    /// Levels arrive ten or more times a second, so ask for them only while something shows them.
+    func beginMetering() {
+        meterViewers += 1
+        if meterViewers == 1, connection == .connected { socket?.send([ActionKind.sendAudioLevels(true)]) }
+    }
+
+    func endMetering() {
+        meterViewers = max(0, meterViewers - 1)
+        if meterViewers == 0 {
+            socket?.send([ActionKind.sendAudioLevels(false)])
+            meters.reset()
+        }
+    }
+}

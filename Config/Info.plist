@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Everything not listed here is generated from build settings. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Switch Board finds and controls ATEM switchers on your network.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_blackmagic._tcp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Switch Board shows your ATEM’s MultiView from a video capture device connected to this Mac.</string>
+	<key>SUFeedURL</key>
+	<string>https://beardfm.app/switch-board/appcast.xml</string>
+	<!-- Public half of the EdDSA key in the login keychain (account "switchboard"). -->
+	<key>SUPublicEDKey</key>
+	<string>NtkLPqRe29Ag+NHyIX/I8LQMGismN6yOPfYXNMmIoCk=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+</dict>
+</plist>

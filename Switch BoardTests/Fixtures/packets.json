@@ -1,0 +1,358 @@
+{
+ "program": {
+  "name": "CPgI",
+  "hex": "00000bc2"
+ },
+ "preview": {
+  "name": "CPvI",
+  "hex": "00000002"
+ },
+ "cut": {
+  "name": "DCut",
+  "hex": "00000000"
+ },
+ "auto": {
+  "name": "DAut",
+  "hex": "00000000"
+ },
+ "ftb": {
+  "name": "FtbA",
+  "hex": "00000000"
+ },
+ "ftbRate": {
+  "name": "FtbC",
+  "hex": "01001900"
+ },
+ "mixRate": {
+  "name": "CTMx",
+  "hex": "002d0000"
+ },
+ "dipRate": {
+  "name": "CTDp",
+  "hex": "01002d0000000000"
+ },
+ "dipSource": {
+  "name": "CTDp",
+  "hex": "0200000007d20000"
+ },
+ "wipeRate": {
+  "name": "CTWp",
+  "hex": "0001002d00000000000000000000000000000000"
+ },
+ "wipePattern": {
+  "name": "CTWp",
+  "hex": "0002000007000000000000000000000000000000"
+ },
+ "wipeReverse": {
+  "name": "CTWp",
+  "hex": "0100000000000000000000000000000000000100"
+ },
+ "wipeFlipFlop": {
+  "name": "CTWp",
+  "hex": "0200000000000000000000000000000000000001"
+ },
+ "dveRate": {
+  "name": "CTDv",
+  "hex": "0001002d00000000000000000000000000000000"
+ },
+ "dveEffect": {
+  "name": "CTDv",
+  "hex": "00040000001b0000000000000000000000000000"
+ },
+ "dveReverse": {
+  "name": "CTDv",
+  "hex": "0400000000000000000000000000000000010000"
+ },
+ "dveFlipFlop": {
+  "name": "CTDv",
+  "hex": "0800000000000000000000000000000000000100"
+ },
+ "style": {
+  "name": "CTTp",
+  "hex": "01000300"
+ },
+ "selection": {
+  "name": "CTTp",
+  "hex": "02000003"
+ },
+ "previewTransition": {
+  "name": "CTPr",
+  "hex": "00010000"
+ },
+ "position": {
+  "name": "CTPs",
+  "hex": "00001388"
+ },
+ "keyOnAir": {
+  "name": "CKOn",
+  "hex": "00000100"
+ },
+ "keyFill": {
+  "name": "CKeF",
+  "hex": "00000bc2"
+ },
+ "keyCut": {
+  "name": "CKeC",
+  "hex": "00000bc3"
+ },
+ "keyType": {
+  "name": "CKTp",
+  "hex": "0100000300000000"
+ },
+ "keyFly": {
+  "name": "CKTp",
+  "hex": "0200000001000000"
+ },
+ "keyDVE": {
+  "name": "CKDV",
+  "hex": "0000000f00000000000000fa000000faffffd5080000177000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "keyBorder": {
+  "name": "CKDV",
+  "hex": "00000020000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "keyShadow": {
+  "name": "CKDV",
+  "hex": "00000040000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "keyRunToA": {
+  "name": "RFlK",
+  "hex": "0000000001000000"
+ },
+ "keyRunToFull": {
+  "name": "RFlK",
+  "hex": "0000000003000000"
+ },
+ "keyStoreB": {
+  "name": "SFKF",
+  "hex": "00000200"
+ },
+ "keyLumaInvert": {
+  "name": "CKLm",
+  "hex": "080000000000000001000000"
+ },
+ "keyPreMultiplied": {
+  "name": "CKLm",
+  "hex": "010000010000000000000000"
+ },
+ "dskOnAir": {
+  "name": "CDsL",
+  "hex": "00010000"
+ },
+ "dskAuto": {
+  "name": "DDsA",
+  "hex": "00000000"
+ },
+ "dskTie": {
+  "name": "CDsT",
+  "hex": "00010000"
+ },
+ "dskRate": {
+  "name": "CDsR",
+  "hex": "00190000"
+ },
+ "dskFill": {
+  "name": "CDsF",
+  "hex": "00000bc2"
+ },
+ "dskCut": {
+  "name": "CDsC",
+  "hex": "00000bc3"
+ },
+ "dskInvert": {
+  "name": "CDsG",
+  "hex": "080000000000000001000000"
+ },
+ "dskPreMultiplied": {
+  "name": "CDsG",
+  "hex": "010001000000000000000000"
+ },
+ "aux": {
+  "name": "CAuS",
+  "hex": "01002329"
+ },
+ "mediaPlayerStill": {
+  "name": "MPSS",
+  "hex": "0300010400000000"
+ },
+ "captureStill": {
+  "name": "Capt",
+  "hex": ""
+ },
+ "macroRun": {
+  "name": "MAct",
+  "hex": "000c0000"
+ },
+ "macroStop": {
+  "name": "MAct",
+  "hex": "ffff0100"
+ },
+ "macroContinue": {
+  "name": "MAct",
+  "hex": "ffff0400"
+ },
+ "macroStopRecord": {
+  "name": "MAct",
+  "hex": "ffff0200"
+ },
+ "macroUserWait": {
+  "name": "MAct",
+  "hex": "ffff0300"
+ },
+ "macroLoop": {
+  "name": "MRCP",
+  "hex": "01010000"
+ },
+ "stream": {
+  "name": "StrR",
+  "hex": "01000000"
+ },
+ "streamDuration": {
+  "name": "SRDR",
+  "hex": ""
+ },
+ "record": {
+  "name": "RcTM",
+  "hex": "01000000"
+ },
+ "recordDuration": {
+  "name": "RMDR",
+  "hex": ""
+ },
+ "switchDisk": {
+  "name": "RMSp",
+  "hex": ""
+ },
+ "recordCameras": {
+  "name": "CRMS",
+  "hex": "080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000"
+ },
+ "audioMix": {
+  "name": "CFSP",
+  "hex": "0100000400000000ffffffffffff01000000000000000000000000000000000000000000000000000000000004000000"
+ },
+ "audioGain": {
+  "name": "CFSP",
+  "hex": "0080000400000000ffffffffffff0100000000000000000000000000000000000000000000000000fffffda800000000"
+ },
+ "audioEQ": {
+  "name": "CFSP",
+  "hex": "0008000400000000ffffffffffff01000000000000000000000001000000000000000000000000000000000000000000"
+ },
+ "audioBalance": {
+  "name": "CFSP",
+  "hex": "0040000400000000ffffffffffff01000000000000000000000000000000000000000000f63c00000000000000000000"
+ },
+ "audioCompressor": {
+  "name": "CICP",
+  "hex": "0100000400000000ffffffffffff0100010000000000000000000000000000000000000000000000"
+ },
+ "audioLimiter": {
+  "name": "CILP",
+  "hex": "0100000400000000ffffffffffff01000100000000000000000000000000000000000000"
+ },
+ "audioExpander": {
+  "name": "CIXP",
+  "hex": "0100000400000000ffffffffffff0100010000000000000000000000000000000000000000000000"
+ },
+ "masterGain": {
+  "name": "CFMP",
+  "hex": "080000000000000000000000fffffda800000000"
+ },
+ "masterEQ": {
+  "name": "CFMP",
+  "hex": "0101000000000000000000000000000000000000"
+ },
+ "masterFollowFTB": {
+  "name": "CFMP",
+  "hex": "1000000000000000000000000000000001000000"
+ },
+ "masterCompressor": {
+  "name": "CMCP",
+  "hex": "010100000000000000000000000000000000000000000000"
+ },
+ "masterLimiter": {
+  "name": "CMLP",
+  "hex": "0101000000000000000000000000000000000000"
+ },
+ "masterAFV": {
+  "name": "CMPP",
+  "hex": "01010000"
+ },
+ "resetPeaks": {
+  "name": "RFLP",
+  "hex": "03010004"
+ },
+ "sendLevels": {
+  "name": "SFLN",
+  "hex": "01000000"
+ },
+ "colorGenerator": {
+  "name": "CClV",
+  "hex": "070104b003e801f4"
+ },
+ "multiviewSwap": {
+  "name": "CMvP",
+  "hex": "02000001"
+ },
+ "multiviewVU": {
+  "name": "VuMS",
+  "hex": "00030100"
+ },
+ "multiviewSafeArea": {
+  "name": "SaMw",
+  "hex": "00000100"
+ },
+ "videoMode": {
+  "name": "CVdM",
+  "hex": "0d000000"
+ },
+ "startupSave": {
+  "name": "SRsv",
+  "hex": "00000000"
+ },
+ "startupClear": {
+  "name": "SRcl",
+  "hex": "00000000"
+ },
+ "camIris": {
+  "name": "CCmd",
+  "hex": "020003008000000000010000000000000400000000000000"
+ },
+ "camGain": {
+  "name": "CCmd",
+  "hex": "02010d000100000100000000000000000600000000000000"
+ },
+ "camWB": {
+  "name": "CCmd",
+  "hex": "0201020002000000000200000000000015e0000a00000000"
+ },
+ "camShutter": {
+  "name": "CCmd",
+  "hex": "0201050003000000000000010000000000004e2000000000"
+ },
+ "camAutoWB": {
+  "name": "CCmd",
+  "hex": "02010300000000000000000000000000"
+ },
+ "camRecord": {
+  "name": "CCmd",
+  "hex": "020a01000100000500000000000000000200000000000000"
+ },
+ "camColorBars": {
+  "name": "CCmd",
+  "hex": "020404000100000100000000000000001e00000000000000"
+ },
+ "camFocusAuto": {
+  "name": "CCmd",
+  "hex": "02000100000000000000000000000000"
+ },
+ "camIrisAuto": {
+  "name": "CCmd",
+  "hex": "02000500000000000000000000000000"
+ },
+ "macroRecord": {
+  "name": "MSRc",
+  "hex": "0002000700004d6163726f2033000000"
+ }
+}

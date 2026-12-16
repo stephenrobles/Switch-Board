@@ -31,7 +31,7 @@ final class AppModel {
         let date = Date()
     }
 
-    /// Set by the first window to appear, so shortcuts can open windows too.
+    /// Set by `AppCommands`, so shortcuts can open windows too.
     @ObservationIgnored var openWindow: ((String) -> Void)?
 
     @ObservationIgnored private var socket: AtemSocket?
@@ -43,6 +43,16 @@ final class AppModel {
     @ObservationIgnored private var paced: [String: PacedSend] = [:]
 
     var isReady: Bool { connection == .connected && state.isReady }
+
+    /// Why the ATEM can't be used yet, or nil when it can.
+    var connectionNote: String? {
+        switch connection {
+        case .disconnected: "Not connected"
+        case .connecting, .refused: "Connecting…"
+        case .reconnecting: "Reconnecting…"
+        case .connected: state.isReady ? nil : "Connecting…"
+        }
+    }
 
     init() {
         let profile = preferences.profile ?? .atemMiniPro
@@ -181,25 +191,31 @@ final class AppModel {
     private func perform(_ action: AppAction) {
         switch action {
         case .showControls:
-            NSApp.activate()
-            openWindow?(WindowID.controls)
+            show(WindowID.controls)
         case .showMultiView:
             if let window = WindowID.window(WindowID.multiview), window.isVisible {
                 window.close()
             } else {
-                openWindow?(WindowID.multiview)
+                show(WindowID.multiview)
             }
         case .multiViewFullScreen:
             if let window = WindowID.window(WindowID.multiview), window.isVisible {
                 window.toggleFullScreen(nil)
             } else {
-                openWindow?(WindowID.multiview)
+                show(WindowID.multiview)
                 // The window exists only after SwiftUI has made it.
                 DispatchQueue.main.async { WindowID.window(WindowID.multiview)?.toggleFullScreen(nil) }
             }
         case .multiViewOnTop:
             preferences.keepsMultiviewOnTop.toggle()
         }
+    }
+
+    /// Opens a window in front of every app, ready for its keys: a shortcut or the menu bar icon can
+    /// ask for one while another app is in use.
+    func show(_ window: String) {
+        NSApp.activate()
+        openWindow?(window)
     }
 
     // MARK: - Sliders

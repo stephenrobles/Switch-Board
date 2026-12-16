@@ -19,6 +19,9 @@ final class Preferences {
     var reconnectsAtLaunch: Bool { didSet { defaults.set(reconnectsAtLaunch, forKey: "reconnectsAtLaunch") } }
     var tileClick: TileClick { didSet { defaults.set(tileClick.rawValue, forKey: "tileClick") } }
     var keepsMultiviewOnTop: Bool { didSet { defaults.set(keepsMultiviewOnTop, forKey: "keepsMultiviewOnTop") } }
+    var showsInMenuBar: Bool { didSet { defaults.set(showsInMenuBar, forKey: "showsInMenuBar") } }
+    /// Off means only while a window is open; see `DockIcon`.
+    var showsInDock: Bool { didSet { defaults.set(showsInDock, forKey: "showsInDock") } }
     /// The last address typed in, offered again next time.
     var typedAddress: String { didSet { defaults.set(typedAddress, forKey: "typedAddress") } }
 
@@ -34,10 +37,12 @@ final class Preferences {
     }
 
     init() {
-        defaults.register(defaults: ["reconnectsAtLaunch": true])
+        defaults.register(defaults: ["reconnectsAtLaunch": true, "showsInMenuBar": true, "showsInDock": true])
         reconnectsAtLaunch = defaults.bool(forKey: "reconnectsAtLaunch")
         tileClick = defaults.string(forKey: "tileClick").flatMap(TileClick.init) ?? .previewThenProgram
         keepsMultiviewOnTop = defaults.bool(forKey: "keepsMultiviewOnTop")
+        showsInMenuBar = defaults.bool(forKey: "showsInMenuBar")
+        showsInDock = defaults.bool(forKey: "showsInDock")
         typedAddress = defaults.string(forKey: "typedAddress") ?? ""
     }
 

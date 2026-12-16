@@ -52,14 +52,19 @@ struct WorksEverywhereToggle: View {
                     .help("Another app already uses this key everywhere, so it works only in Switch Board.")
                     .accessibilityLabel("Key is used by another app")
             }
-            Toggle("Works in other apps", isOn: Binding(
-                get: { shortcut?.worksEverywhere ?? false },
-                set: { center.setWorksEverywhere($0, for: actionID) }
-            ))
-            .toggleStyle(.checkbox)
-            .labelsVisibility(showsLabel ? .automatic : .hidden)
-            .disabled(!isAllowed)
-            .help(isAllowed ? "Runs the action even when another app is in front." : "Needs ⌘, ⌥ or ⌃ in the shortcut, or a function key.")
+            if !isAllowed, let combo = center.store.comboInOtherApps(for: actionID) {
+                Text("\(combo.display) in other apps")
+                    .foregroundStyle(.secondary)
+            } else {
+                Toggle("Works in other apps", isOn: Binding(
+                    get: { shortcut?.worksEverywhere ?? false },
+                    set: { center.setWorksEverywhere($0, for: actionID) }
+                ))
+                .toggleStyle(.checkbox)
+                .labelsVisibility(showsLabel ? .automatic : .hidden)
+                .disabled(!isAllowed)
+                .help(isAllowed ? "Runs the action even when another app is in front." : "Needs ⌘, ⌥ or ⌃ in the shortcut, or a function key. Settings can make plain keys work with ⌃⌥ held.")
+            }
         }
     }
 }

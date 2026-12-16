@@ -44,8 +44,10 @@ final class ShortcutCenter {
 
     private func registerHotKeys() {
         // While recording, let every key through to the recorder.
-        let combos = recordingActionID == nil
-            ? store.shortcuts.filter(\.value.worksEverywhere).mapValues(\.combo) : [:]
+        var combos: [String: KeyCombo] = [:]
+        if recordingActionID == nil {
+            for actionID in store.shortcuts.keys { combos[actionID] = store.comboInOtherApps(for: actionID) }
+        }
         refusedHotKeys = hotKeys?.register(combos) ?? []
     }
 
@@ -69,6 +71,11 @@ final class ShortcutCenter {
 
     func setWorksEverywhere(_ on: Bool, for actionID: String) {
         store.setWorksEverywhere(on, for: actionID)
+        registerHotKeys()
+    }
+
+    func setAddsControlOptionInOtherApps(_ on: Bool) {
+        store.addsControlOptionInOtherApps = on
         registerHotKeys()
     }
 

@@ -7,8 +7,10 @@ and the MultiView in a window.
   its IP address. Switch Board reconnects on its own after a dropout and when it opens.
 - **A shortcut for everything.** Every action the ATEM offers is in Keyboard Shortcuts (⌘K), and
   right-clicking any button sets its key. It starts with 1–8 for Preview, ⇧1–8 for Program, Space for
-  Cut and Return for Auto. Shortcuts with ⌘, ⌃ or ⌥, and function keys, can also work while another
-  app is in front. They can be exported and imported.
+  Cut and Return for Auto. They can be exported and imported.
+- **Works in the background.** Close every window and Switch Board keeps running, in the menu bar and
+  the Dock; Settings hides either. Shortcuts with ⌘, ⌃ or ⌥, and function keys, can work while another
+  app is in front, and a setting makes plain keys work there with ⌃⌥ held (⌃⌥1 for 1).
 - **MultiView window.** Resizable, full screen (⌃⌘F), and able to stay on top. Click a picture for
   Preview, double-click for Program (Settings changes this).
 
@@ -30,6 +32,8 @@ either way.
   not from what was pressed.
 - `Actions/` lists every action once. The panels, the shortcut list and the menus all use that list.
 - `Shortcuts/` stores keys and handles them; those that work in other apps are system hot keys.
+- `App/` has the windows, the menu bar icon and the settings. `DockIcon` decides when the app is in the
+  Dock.
 - `MultiView/` lays out the windows as the ATEM does and shows the capture device.
 
 ATEM is a trademark of Blackmagic Design, which has no part in this app.

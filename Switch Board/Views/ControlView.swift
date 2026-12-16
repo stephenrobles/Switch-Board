@@ -17,16 +17,11 @@ struct ControlView: View {
         .toolbar { toolbar }
         .navigationTitle(model.isReady ? model.state.modelName : "Switch Board")
         .navigationSubtitle(subtitle)
-        .onAppear { model.openWindow = { openWindow(id: $0) } }
     }
 
     private var subtitle: String {
-        switch model.connection {
-        case .disconnected: "Not connected"
-        case .connecting, .refused: "Connecting…"
-        case .reconnecting: "Reconnecting…"
-        case .connected: model.state.isReady ? [model.address, VideoStandard.name(model.state.videoMode)].compactMap { $0 }.joined(separator: "  ·  ") : "Connecting…"
-        }
+        model.connectionNote
+            ?? [model.address, VideoStandard.name(model.state.videoMode)].compactMap { $0 }.joined(separator: "  ·  ")
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {

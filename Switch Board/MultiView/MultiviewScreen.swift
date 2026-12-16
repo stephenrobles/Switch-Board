@@ -4,7 +4,6 @@ import SwiftUI
 /// not. Either way its windows can be clicked to switch.
 struct MultiviewScreen: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.openWindow) private var openWindow
     @AppStorage("hidesVideoHint") private var hidesVideoHint = false
 
     var body: some View {
@@ -30,10 +29,7 @@ struct MultiviewScreen: View {
         .toolbar { toolbar }
         .windowToolbarFullScreenVisibility(.onHover)
         .navigationTitle("MultiView")
-        .onAppear {
-            if model.openWindow == nil { model.openWindow = { openWindow(id: $0) } }
-            capture.windowOpened()
-        }
+        .onAppear { capture.windowOpened() }
         .onDisappear { capture.windowClosed() }
     }
 

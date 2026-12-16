@@ -189,6 +189,24 @@ struct ShortcutTests {
         #expect(reloaded[.cut] == nil)
     }
 
+    @Test func plainKeysWorkInOtherAppsWithControlOption() {
+        let defaults = makeDefaults()
+        let store = ShortcutStore(defaults: defaults)
+        #expect(store.comboInOtherApps(for: "program.3") == nil)
+        store.addsControlOptionInOtherApps = true
+        #expect(store.comboInOtherApps(for: "program.3")?.display == "⌃⌥⇧3")
+        #expect(store.comboInOtherApps(for: "ftb") == nil)
+        // A shortcut that can work everywhere by itself keeps its own setting.
+        store.assign(KeyCombo(kVK_F5), to: "ftb")
+        #expect(store.comboInOtherApps(for: "ftb") == nil)
+        store.setWorksEverywhere(true, for: "ftb")
+        #expect(store.comboInOtherApps(for: "ftb")?.display == "F5")
+        // One key still runs one action.
+        store.assign(KeyCombo(kVK_Space, [.control, .option]), to: "ftb")
+        #expect(store.comboInOtherApps(for: "cut") == nil)
+        #expect(ShortcutStore(defaults: defaults).addsControlOptionInOtherApps)
+    }
+
     @Test func importDropsDuplicateKeys() {
         let store = makeStore()
         let space = Shortcut(combo: KeyCombo(kVK_Space), worksEverywhere: true)

@@ -37,6 +37,14 @@ struct SwitchBoardApp: App {
             SettingsView()
                 .appEnvironment(delegate)
         }
+
+        // Dragging the icon out of the menu bar switches the setting off too.
+        MenuBarExtra(isInserted: Bindable(delegate.model.preferences).showsInMenuBar) {
+            MenuBarMenu()
+                .appEnvironment(delegate)
+        } label: {
+            MenuBarIcon(isConnected: delegate.model.isReady)
+        }
     }
 }
 
@@ -50,20 +58,23 @@ private extension View {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     let updater = AppUpdater()
+    private lazy var dockIcon = DockIcon(preferences: model.preferences)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
         // Dark throughout, as control rooms are: lit buttons and pictures stand out, and nothing glares.
         NSApp.appearance = NSAppearance(named: .darkAqua)
+        dockIcon.start()
         // Unit tests run inside the app, and must not connect to a real ATEM.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil { model.start() }
     }
 
-    /// Shortcuts that work in other apps keep working with every window closed.
+    /// Shortcuts that work in other apps keep working with every window closed. Opening Switch Board
+    /// again, from the Dock or from Applications, brings the controls back.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        if !hasVisibleWindows { model.openWindow?(WindowID.controls) }
+        if !hasVisibleWindows { model.show(WindowID.controls) }
         return true
     }
 }
@@ -74,9 +85,11 @@ struct AppCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
+        // The menus exist from launch, even when Switch Board opens without a window, as it does when it
+        // is opened in the background.
+        let _ = (model.openWindow = { [openWindow] in openWindow(id: $0) })
         CommandGroup(after: .appInfo) {
-            Button("Check for Updates…") { updater.checkForUpdates() }
-                .disabled(!updater.canCheckForUpdates)
+            UpdateButton(updater: updater)
         }
         CommandGroup(replacing: .newItem) {
             Button("Disconnect") { model.disconnect() }

@@ -13,12 +13,18 @@ nonisolated struct Shortcut: Codable, Hashable, Sendable {
 @Observable
 final class ShortcutStore {
     private(set) var shortcuts: [String: Shortcut]
+    /// Plain keys, which can't be taken over everywhere, work in other apps with ⌃⌥ held.
+    var addsControlOptionInOtherApps: Bool {
+        didSet { defaults.set(addsControlOptionInOtherApps, forKey: Self.controlOptionKey) }
+    }
 
     @ObservationIgnored private let defaults: UserDefaults
     private static let storageKey = "shortcuts"
+    private static let controlOptionKey = "addsControlOptionInOtherApps"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        addsControlOptionInOtherApps = defaults.bool(forKey: Self.controlOptionKey)
         shortcuts = defaults.data(forKey: Self.storageKey)
             .flatMap { try? JSONDecoder().decode([String: Shortcut].self, from: $0) } ?? Self.standard
     }
@@ -41,6 +47,16 @@ final class ShortcutStore {
 
     func actionID(for combo: KeyCombo) -> String? {
         shortcuts.first { $0.value.combo == combo }?.key
+    }
+
+    /// What to press for an action while another app is in front, or nil when nothing works there.
+    func comboInOtherApps(for actionID: String) -> KeyCombo? {
+        guard let shortcut = shortcuts[actionID] else { return nil }
+        if shortcut.worksEverywhere { return shortcut.combo }
+        guard addsControlOptionInOtherApps, !shortcut.combo.canWorkEverywhere else { return nil }
+        let combo = KeyCombo(Int(shortcut.combo.keyCode), shortcut.combo.flags.union([.control, .option]))
+        // Someone may have given exactly that to another action.
+        return self.actionID(for: combo) == nil ? combo : nil
     }
 
     /// Gives a key to an action, taking it from any other action that had it.

@@ -87,3 +87,22 @@ struct ShortcutPopover: View {
         }
     }
 }
+
+/// Menu items that copy a script for an action, for automation apps such as Keyboard Maestro.
+struct CopyScriptButtons: View {
+    let actionID: String
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let item = model.catalog[actionID] {
+            let name = model.catalog.scriptName(item)
+            Button("Copy AppleScript") { copy(ActionScript.appleScript(name)) }
+            Button("Copy Shell Command") { copy(ActionScript.shellCommand(name)) }
+        }
+    }
+
+    private func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+}

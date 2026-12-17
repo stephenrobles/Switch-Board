@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<dictionary title="Switch Board Terminology">
+	<suite name="Switch Board" code="SwBd" description="Run any action on the ATEM, and see what it is doing.">
+		<command name="run action" code="SwBdRunA" description="Run an action, such as &quot;Cut&quot; or &quot;Preview Camera 2&quot;. Returns once the ATEM has reported the change.">
+			<cocoa class="RunActionCommand"/>
+			<direct-parameter type="text" description="The action's name, as listed in Keyboard Shortcuts. To copy a finished script there, right-click the action."/>
+		</command>
+		<class name="application" code="capp" description="Switch Board and the ATEM it is connected to.">
+			<cocoa class="NSApplication"/>
+			<property name="name" code="pnam" type="text" access="r" description="The name of the application."/>
+			<property name="frontmost" code="pisf" type="boolean" access="r" description="Is this the active application?">
+				<cocoa key="isActive"/>
+			</property>
+			<property name="version" code="vers" type="text" access="r" description="The version number of the application."/>
+			<property name="connected" code="SwCn" type="boolean" access="r" description="Is an ATEM connected and ready?">
+				<cocoa key="scriptIsConnected"/>
+			</property>
+			<property name="program input" code="SwPg" type="text" access="r" description="The name of the input on Program. Empty while no ATEM is connected.">
+				<cocoa key="scriptProgramInput"/>
+			</property>
+			<property name="preview input" code="SwPv" type="text" access="r" description="The name of the input on Preview. Empty while no ATEM is connected.">
+				<cocoa key="scriptPreviewInput"/>
+			</property>
+			<property name="streaming" code="SwSt" type="boolean" access="r" description="Is the ATEM streaming, or connecting to its streaming service?">
+				<cocoa key="scriptIsStreaming"/>
+			</property>
+			<property name="recording" code="SwRc" type="boolean" access="r" description="Is the ATEM recording?">
+				<cocoa key="scriptIsRecording"/>
+			</property>
+			<property name="action names" code="SwAc" access="r" description="The name of every action the ATEM has.">
+				<cocoa key="scriptActionNames"/>
+				<type type="text" list="yes"/>
+			</property>
+		</class>
+	</suite>
+</dictionary>

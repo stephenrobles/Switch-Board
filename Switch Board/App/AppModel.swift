@@ -41,6 +41,9 @@ final class AppModel {
     @ObservationIgnored private var clock: Timer?
     @ObservationIgnored private var meterViewers = 0
     @ObservationIgnored private var paced: [String: PacedSend] = [:]
+    @ObservationIgnored private var connectStart = Date.distantPast
+    /// Goes up with every change the ATEM reports, so a script can wait for the result of its action.
+    @ObservationIgnored private var changeCount = 0
 
     var isReady: Bool { connection == .connected && state.isReady }
     var isDemo: Bool { target == .demo }
@@ -82,6 +85,7 @@ final class AppModel {
         address = nil
         state = SwitcherState()
         connection = .connecting
+        connectStart = Date()
         lastAction = nil
         // The demo is for a look around, so the real ATEM and its names are what's remembered.
         if target != .demo { preferences.lastTarget = target }
@@ -134,6 +138,7 @@ final class AppModel {
         case .commands(let commands):
             let changed = state.apply(commands)
             meters.apply(commands)
+            if commands.contains(where: { !Self.routineMessages.contains($0.name) }) { changeCount += 1 }
             if changed, state.isReady { updateProfile() }
         case .lost:
             connection = .reconnecting
@@ -175,21 +180,24 @@ final class AppModel {
 
     // MARK: - Actions
 
-    func perform(_ action: ActionKind) {
+    /// Returns true when something was sent to the ATEM.
+    @discardableResult
+    func perform(_ action: ActionKind) -> Bool {
         if case .app(let action) = action {
             perform(action)
-            return
+            return false
         }
         let title = catalog[action.id]?.title ?? "That action"
         guard isReady else {
             lastAction = LastAction(title: "Not connected: \(title) was not sent", isProblem: true)
-            return
+            return false
         }
         let commands = action.commands(for: state)
         socket?.send(commands)
         lastAction = commands.isEmpty
             ? LastAction(title: "\(title): nothing to change")
             : LastAction(title: title)
+        return !commands.isEmpty
     }
 
     /// Runs an action from its shortcut. Returns false when the ATEM has no such action.
@@ -227,6 +235,34 @@ final class AppModel {
     func show(_ window: String) {
         NSApp.activate()
         openWindow?(window)
+    }
+
+    // MARK: - Scripts
+
+    /// What the ATEM sends without anything having been switched: levels, the time, and the length
+    /// and speed of a stream or recording.
+    private static let routineMessages: Set = ["FMLv", "FDLv", "Time", "SRST", "SRSS", "RTMR"]
+
+    /// Runs an action for a script. Many actions start from what the ATEM last reported (On/Off, Up,
+    /// Down), so this returns only once it has answered, and the next line of the script can count on it.
+    func runFromScript(_ name: String) async throws(ScriptProblem) {
+        // A script can be what opened Switch Board, so give it a moment to connect. The names are
+        // the connected ATEM's own, so look the action up after that.
+        if catalog.item(named: name)?.category != .app {
+            await wait(until: connectStart + 5) { connection != .connecting && (connection != .connected || isReady) }
+        }
+        guard let item = catalog.item(named: name) else { throw .unknownAction(name) }
+        let before = changeCount
+        guard perform(item.kind) else {
+            if item.category != .app, !isReady { throw .notConnected(title: item.title) }
+            return
+        }
+        // An action that changes nothing, such as previewing what is already there, may get no answer.
+        await wait(until: Date() + 0.25) { changeCount != before }
+    }
+
+    private func wait(until deadline: Date, for condition: () -> Bool) async {
+        while !condition(), Date() < deadline { try? await Task.sleep(for: .milliseconds(5)) }
     }
 
     // MARK: - Sliders

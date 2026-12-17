@@ -3,6 +3,10 @@
 <plist version="1.0">
 <dict>
 	<!-- Everything not listed here is generated from build settings. -->
+	<key>NSAppleScriptEnabled</key>
+	<true/>
+	<key>OSAScriptingDefinition</key>
+	<string>SwitchBoard.sdef</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Switch Board finds and controls ATEM switchers on your network.</string>
 	<key>NSBonjourServices</key>

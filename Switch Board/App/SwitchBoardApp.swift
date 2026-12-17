@@ -56,7 +56,9 @@ private extension View {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let model = AppModel()
+    /// Static because scripts reach the app through NSApplication, whose delegate is SwiftUI's own.
+    static let model = AppModel()
+    var model: AppModel { Self.model }
     let updater = AppUpdater()
     private lazy var dockIcon = DockIcon(preferences: model.preferences)
 

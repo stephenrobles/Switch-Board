@@ -88,6 +88,8 @@ struct ShortcutsView: View {
                             ShortcutRecorder(actionID: item.id)
                         }
                         .padding(.vertical, 1)
+                        .contentShape(.rect)
+                        .contextMenu { CopyScriptButtons(actionID: item.id) }
                     }
                 }
             }

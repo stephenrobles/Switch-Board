@@ -85,6 +85,8 @@ struct ActionButton: View {
             if shortcut != nil {
                 Button("Remove Keyboard Shortcut") { model.shortcuts.clear(action.id) }
             }
+            Divider()
+            CopyScriptButtons(actionID: action.id)
         }
         .popover(isPresented: $isEditingShortcut, arrowEdge: .bottom) {
             ShortcutPopover(title: title, actionID: action.id)

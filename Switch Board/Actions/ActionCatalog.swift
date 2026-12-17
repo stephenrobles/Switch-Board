@@ -70,6 +70,16 @@ nonisolated struct ActionCatalog: Sendable {
 
     subscript(id: String) -> ActionItem? { byID[id] }
 
+    /// The action a script asks for, by title in any case or by ID.
+    func item(named name: String) -> ActionItem? {
+        byID[name] ?? items.first { $0.title.caseInsensitiveCompare(name) == .orderedSame }
+    }
+
+    /// What a script should call an action: its title, unless inputs with the same name make two alike.
+    func scriptName(_ item: ActionItem) -> String {
+        self.item(named: item.title)?.id == item.id ? item.title : item.id
+    }
+
     /// The items in a category (or all of them), under their headings, in the order they were added.
     func groups(in category: ActionCategory?, matching search: String = "") -> [Group] {
         let words = search.split(separator: " ").map(String.init)

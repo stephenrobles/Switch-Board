@@ -13,7 +13,8 @@ and the MultiView in a window.
   app is in front, and a setting makes plain keys work there with ⌃⌥ held (⌃⌥1 for 1).
 - **MultiView window.** Resizable, full screen (⌃⌘F), and able to stay on top. Click a picture for
   Preview, double-click for Program (Settings changes this).
-
+- **Scripts.** AppleScript and shell scripts can run every action and read what the ATEM is doing, so
+  Keyboard Maestro and other automation apps can too. See [Scripts](#scripts).
 - **A demo, with no ATEM needed.** **Try the Demo** opens a simulated four-input switcher that every button and
   shortcut works on.
 
@@ -28,12 +29,42 @@ the MultiView window. Without one, Switch Board draws the MultiView from what th
 names, red and green borders, stream and recording status, and the program level. Clicking works the same
 either way.
 
+## Scripts
+
+Right-click a button, or an action in Keyboard Shortcuts (⌘K), and choose **Copy AppleScript** or
+**Copy Shell Command**. In Keyboard Maestro, paste them into *Execute an AppleScript* or *Execute a
+Shell Script*. The first time, macOS asks whether that app may control Switch Board.
+
+```applescript
+tell application "Switch Board"
+    run action "Preview Camera 2"
+    run action "Auto"
+    if not recording then run action "Record Start"
+end tell
+```
+
+```bash
+osascript -e 'tell application "Switch Board" to run action "Cut"'
+```
+
+- `run action` takes any name in Keyboard Shortcuts, in capitals or not. Names follow the ATEM's own
+  names for its inputs, so a script needs changing when an input is renamed. An action's ID, as in an
+  exported shortcuts file (`preview.2`), works too and never changes.
+- It returns once the ATEM has reported the change, so the next line can rely on it. Auto and Fade to
+  Black return when they start, not when they finish.
+- It opens Switch Board if need be, and fails with an explanation if no ATEM is connected or there is no
+  such action. `osascript` then exits with 1.
+- `connected`, `program input`, `preview input`, `streaming` and `recording` can be read, and
+  `get action names` lists every action.
+- Actions that open a window don't bring it in front of other apps unless the script says `activate` first.
+
 ## How it works
 
 - `ATEM/` speaks the ATEM's own protocol (UDP port 9910): the handshake, acknowledgements, resends and
   the message formats. `SwitcherState` holds what the ATEM last reported, and buttons light from that,
   not from what was pressed.
 - `Actions/` lists every action once. The panels, the shortcut list and the menus all use that list.
+- `Scripting/` has the AppleScript dictionary and what answers it.
 - `Shortcuts/` stores keys and handles them; those that work in other apps are system hot keys.
 - `App/` has the windows, the menu bar icon and the settings. `DockIcon` decides when the app is in the
   Dock.

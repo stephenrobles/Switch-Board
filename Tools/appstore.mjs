@@ -5,7 +5,7 @@
 // Usage: node Tools/appstore.mjs <command>
 //   bundleid     register the fm.beard.SwitchBoard bundle ID for macOS (the app record itself must be created in App Store Connect's web UI)
 //   metadata     name/subtitle/privacy URL, categories, version text (description, keywords, …), review details
-//   prepare      content rights, age rating (nothing applies), free price, availability in all territories
+//   prepare      content rights, age rating (nothing applies), free price, availability everywhere except mainland China
 //   screenshots  replace the Mac screenshot set with AppStore/screenshots/mac-*.png (2880 × 1800)
 //   attach       attach the newest processed build to the version
 //   submit       submit the version for review
@@ -29,6 +29,8 @@ const ISSUER_ID = process.env.ASC_ISSUER_ID;
 if (!KEY_ID || !ISSUER_ID) { console.error("Set ASC_KEY_ID and ASC_ISSUER_ID."); process.exit(1); }
 const BUNDLE_ID = "fm.beard.SwitchBoard";
 const PLATFORM = "MAC_OS";
+// Apple requires a Chinese security assessment report for new apps sold in mainland China.
+const NOT_OFFERED_IN = ["CHN"];
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION = process.env.ASC_VERSION
   || readFileSync(join(ROOT, "Switch Board.xcodeproj/project.pbxproj"), "utf8").match(/MARKETING_VERSION = ([^;]+);/)[1].trim();
@@ -176,24 +178,24 @@ async function metadata() {
   console.log(`${PLATFORM} ${VERSION}: text and review details set`);
 }
 
-/// Content rights, age rating (nothing applies), a free price and availability everywhere.
+/// Content rights, age rating (nothing applies), a free price and availability everywhere but mainland China.
 async function prepare() {
   const a = await app();
   await patch(`/apps/${a.id}`, { data: { type: "apps", id: a.id, attributes: { contentRightsDeclaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT" } } });
   console.log("content rights: does not use third-party content");
 
-  const v = await version(a.id);
   const infos = await get(`/apps/${a.id}/appInfos`);
   const info = infos.data.find((x) => x.attributes.appStoreState !== "READY_FOR_SALE") ?? infos.data[0];
   const infoDecl = await get(`/appInfos/${info.id}/ageRatingDeclaration`).catch(() => null);
   const none = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated", "horrorOrFearThemes", "matureOrSuggestiveThemes",
     "medicalOrTreatmentInformation", "profanityOrCrudeHumor", "sexualContentGraphicAndNudity", "sexualContentOrNudity", "gunsOrOtherWeapons",
     "violenceCartoonOrFantasy", "violenceRealistic", "violenceRealisticProlongedGraphicOrSadistic"];
-  const no = ["gambling", "unrestrictedWebAccess", "lootBox", "advertising", "messagingAndChat", "userGeneratedContent", "parentalControls", "healthOrWellnessTopics", "socialMedia"];
+  const no = ["gambling", "unrestrictedWebAccess", "lootBox", "advertising", "messagingAndChat", "userGeneratedContent", "parentalControls", "healthOrWellnessTopics", "socialMedia",
+    "datingAndRelationships", "sharedLocation"];
   const attrs = { ageAssurance: false, kidsAgeBand: null };
   for (const k of none) attrs[k] = "NONE";
   for (const k of no) attrs[k] = false;
-  for (const id of [v.id, infoDecl?.data?.id].filter(Boolean)) {
+  for (const id of [infoDecl?.data?.id].filter(Boolean)) {
     try {
       await patch(`/ageRatingDeclarations/${id}`, { data: { type: "ageRatingDeclarations", id, attributes: attrs } });
       console.log(`age rating declared on ${id} (nothing applies)`);
@@ -217,15 +219,16 @@ async function prepare() {
     console.log("pricing: already set");
   }
 
-  const availability = await get(`/apps/${a.id}/appAvailabilityV2?include=territoryAvailabilities&limit[territoryAvailabilities]=200`).catch(() => null);
-  const available = (availability?.included ?? []).filter((t) => t.attributes.available).length;
+  const availability = await get(`/apps/${a.id}/appAvailabilityV2`).catch(() => null);
+  const rows = availability?.data ? await all(`/v2/appAvailabilities/${availability.data.id}/territoryAvailabilities?limit=50`) : [];
+  const available = rows.filter((t) => t.attributes.available).length;
   if (available < 100) {
     const territories = await all(`/territories?limit=200`);
     await post("/v2/appAvailabilities", { data: { type: "appAvailabilities", attributes: { availableInNewTerritories: true }, relationships: {
       app: { data: { type: "apps", id: a.id } },
       territoryAvailabilities: { data: territories.map((t, i) => ({ type: "territoryAvailabilities", id: `\${t${i}}` })) } } },
-      included: territories.map((t, i) => ({ type: "territoryAvailabilities", id: `\${t${i}}`, attributes: { available: true }, relationships: { territory: { data: { type: "territories", id: t.id } } } })) });
-    console.log(`availability: all ${territories.length} territories`);
+      included: territories.map((t, i) => ({ type: "territoryAvailabilities", id: `\${t${i}}`, attributes: { available: !NOT_OFFERED_IN.includes(t.id) }, relationships: { territory: { data: { type: "territories", id: t.id } } } })) });
+    console.log(`availability: ${territories.length} territories, except ${NOT_OFFERED_IN.join(", ")}`);
   } else {
     console.log(`availability: already ${available} territories`);
   }

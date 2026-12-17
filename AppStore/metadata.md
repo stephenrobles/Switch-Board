@@ -16,7 +16,8 @@ they are another company's trademarks. The description uses them only to say wha
 - **Secondary category:** Utilities
 - **Content rights:** Does not contain, show, or access third-party content
 - **Age rating:** 4+ (no questionnaire items apply)
-- **Price:** Free, all territories
+- **Price:** Free, all territories except mainland China (Apple asks new apps there for a Chinese security
+  assessment report)
 - **Copyright:** 2026 Stephen Robles
 - **Privacy Policy URL:** https://beard.fm/app/switch-board/privacy/
 - **Support URL:** https://beard.fm/app/support/?app=switch-board

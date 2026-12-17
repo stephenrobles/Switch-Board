@@ -14,6 +14,9 @@ and the MultiView in a window.
 - **MultiView window.** Resizable, full screen (⌃⌘F), and able to stay on top. Click a picture for
   Preview, double-click for Program (Settings changes this).
 
+- **A demo, with no ATEM needed.** **Try the Demo** opens a simulated four-input switcher that every button and
+  shortcut works on.
+
 Needs macOS 26 or later.
 
 ## Live pictures in the MultiView
@@ -34,6 +37,7 @@ either way.
 - `Shortcuts/` stores keys and handles them; those that work in other apps are system hot keys.
 - `App/` has the windows, the menu bar icon and the settings. `DockIcon` decides when the app is in the
   Dock.
+- `Demo/` is the simulated switcher: it answers the same commands an ATEM does, inside the app.
 - `MultiView/` lays out the windows as the ATEM does and shows the capture device.
 
 ATEM is a trademark of Blackmagic Design, which has no part in this app.
@@ -53,3 +57,15 @@ Open `Switch Board.xcodeproj` in Xcode 27 or later and run. The only dependency 
   key in the login keychain, account `switchboard`. Without that key, installed copies can't be updated,
   so keep a backup.
 - `swift Tools/make-icon.swift` redraws the app icon.
+
+### The Mac App Store version
+
+The **Switch Board App Store** target builds the same sources in Apple's sandbox, without Sparkle (the
+`APPSTORE` condition). Both versions share a bundle ID and a version number.
+
+- `Tools/archive-appstore.sh` archives it and uploads it to App Store Connect.
+- `node Tools/appstore.mjs` sends the listing in `AppStore/metadata.md` and the screenshots, attaches the
+  uploaded build and submits it for review. Run it without a command to see what it can do.
+- `Tools/make-screenshots.py` composes the screenshots.
+
+The first two need `ASC_KEY_ID` and `ASC_ISSUER_ID` in the environment, which name an App Store Connect API key.

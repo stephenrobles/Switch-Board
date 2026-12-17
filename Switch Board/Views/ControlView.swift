@@ -21,7 +21,7 @@ struct ControlView: View {
 
     private var subtitle: String {
         model.connectionNote
-            ?? [model.address, VideoStandard.name(model.state.videoMode)].compactMap { $0 }.joined(separator: "  ·  ")
+            ?? [model.isDemo ? "Simulated" : model.address, VideoStandard.name(model.state.videoMode)].compactMap { $0 }.joined(separator: "  ·  ")
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -107,6 +107,14 @@ struct ConnectView: View {
                     .font(.callout)
                     .foregroundStyle(.red)
             }
+        }
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("No ATEM Here?").font(.headline)
+                Text("Try every button and shortcut on a simulated one.").foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Try the Demo") { model.connect(to: .demo) }
         }
     }
 

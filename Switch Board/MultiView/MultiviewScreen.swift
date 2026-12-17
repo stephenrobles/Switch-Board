@@ -63,7 +63,7 @@ struct MultiviewScreen: View {
             Notice(message) { Button("Try Again") { capture.restart() } }
         case .running where capture.selectedSource?.isAtemWebcam == true:
             Notice("The ATEM’s USB webcam shows Program only. For the MultiView, connect HDMI OUT to a capture device.")
-        case .off where !isLive && capture.sources.isEmpty && !hidesVideoHint:
+        case .off where !isLive && capture.sources.isEmpty && !hidesVideoHint && !model.isDemo:
             Notice("To see live pictures here, connect the ATEM’s HDMI OUT to a capture device on this Mac.") {
                 Button("Hide") { hidesVideoHint = true }
             }
@@ -227,7 +227,9 @@ private struct MultiviewTile: View {
         Rectangle()
             .fill(tile.isLarge ? Color(white: 0.13) : Color(white: 0.1))
             .overlay {
-                if let shown {
+                if model.isDemo, let shown {
+                    if source == SourceID.program { DemoProgram() } else { DemoPicture(source: shown.id) }
+                } else if let shown {
                     Text(shown.name)
                         .font(.system(size: (tile.isLarge ? 34 : 18) * scale, weight: .semibold))
                         .foregroundStyle(.white)
@@ -239,7 +241,7 @@ private struct MultiviewTile: View {
                 }
             }
             .overlay(alignment: .bottom) {
-                if let info, tile.isLarge {
+                if let info, tile.isLarge || model.isDemo {
                     Text(source == SourceID.program && state.fadeToBlack.isBlack ? "\(info.name) (faded to black)" : info.name)
                         .font(.system(size: 13 * scale, weight: .medium))
                         .foregroundStyle(.white)

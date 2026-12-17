@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_blackmagic._tcp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Switch Board shows your ATEM’s MultiView from a video capture device connected to this Mac.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Switch Board finds and controls ATEM switchers on your network.</string>
+</dict>
+</plist>

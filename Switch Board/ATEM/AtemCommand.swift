@@ -49,6 +49,9 @@ nonisolated struct PayloadWriter {
     mutating func u16(_ value: Int, at offset: Int) { write(value, count: 2, at: offset) }
     mutating func i32(_ value: Int, at offset: Int) { write(value, count: 4, at: offset) }
     mutating func i64(_ value: Int64, at offset: Int) { write(Int(value), count: 8, at: offset) }
+    mutating func text(_ value: String, at offset: Int) {
+        for (index, byte) in value.utf8.enumerated() { bytes[offset + index] = byte }
+    }
 
     private mutating func write(_ value: Int, count: Int, at offset: Int) {
         for index in 0..<count {

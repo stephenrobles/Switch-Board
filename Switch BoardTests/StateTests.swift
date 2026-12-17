@@ -219,3 +219,84 @@ struct ShortcutTests {
         #expect(KeyCombo(kVK_ANSI_Keypad7).display == "Keypad 7")
     }
 }
+
+struct DemoTests {
+    /// A connected demo, with a way to run actions on it.
+    private final class Demo {
+        let state = SwitcherState()
+        let meters = AudioMeters()
+        private(set) var switcher: DemoSwitcher!
+
+        init() {
+            switcher = DemoSwitcher { [state, meters] event in
+                guard case .commands(let commands) = event else { return }
+                _ = state.apply(commands)
+                meters.apply(commands)
+            }
+            switcher.start()
+        }
+
+        func run(_ action: ActionKind) { switcher.send(action.commands(for: state)) }
+    }
+
+    /// Shortcuts set in the demo must work on a real ATEM, and the other way round.
+    @Test func offersTheSameActions() {
+        let demo = ActionCatalog(profile: Demo().state.profile)
+        let builtIn = ActionCatalog(profile: .atemMiniPro)
+        let missing = Set(demo.items.map(\.id)).symmetricDifference(builtIn.items.map(\.id))
+        #expect(missing.isEmpty, "\(missing.sorted())")
+        #expect(Set(demo.items.map(\.title)).count == demo.items.count)
+    }
+
+    @Test func takesEveryAction() {
+        let demo = Demo()
+        for item in ActionCatalog(profile: demo.state.profile).items { demo.run(item.kind) }
+        demo.switcher.stop()
+        #expect(demo.state.isReady)
+    }
+
+    @Test func switches() {
+        let demo = Demo()
+        demo.run(.preview(3))
+        demo.run(.cut)
+        #expect(demo.state.program == 3)
+        #expect(demo.state.preview == 1)
+        demo.run(.keyOnAir(0, .on))
+        #expect(demo.state.keyers[0].isOnAir)
+        demo.run(.stream(.on))
+        demo.run(.record(.on))
+        #expect(demo.state.stream.isActive && demo.state.recording.isActive)
+        demo.run(.keyCorner(0, .topLeft))
+        #expect(demo.state.keyers[0].positionX < 0 && demo.state.keyers[0].positionY > 0)
+        demo.run(.audioMute(demo.state.orderedAudioChannels[0].id))
+        #expect(demo.state.orderedAudioChannels[0].mix == .off)
+        demo.run(.audioGainStep(demo.state.orderedAudioChannels[1].id, 3))
+        #expect(demo.state.orderedAudioChannels[1].faderGain == 300)
+    }
+
+    @Test func autoTakesItsTime() async throws {
+        let demo = Demo()
+        demo.run(.transitionRateStep(-20))
+        demo.run(.auto)
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(demo.state.transition.isRunning)
+        #expect(demo.state.program == 1)
+        try await Task.sleep(for: .milliseconds(700))
+        #expect(!demo.state.transition.isRunning)
+        #expect(demo.state.program == 2)
+    }
+
+    @Test func recordsAndRunsAMacro() async throws {
+        let demo = Demo()
+        demo.run(.macroRecord)
+        let slot = try #require(demo.state.macroStatus.recordingIndex)
+        demo.run(.program(4))
+        demo.run(.macroStopRecording)
+        demo.run(.program(1))
+        #expect(demo.state.macroStatus.recordingIndex == nil)
+        #expect(demo.state.macros[slot].isUsed)
+        demo.run(.macroRun(slot))
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(demo.state.program == 4)
+    }
+}

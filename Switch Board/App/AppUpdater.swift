@@ -1,13 +1,32 @@
+#if APPSTORE
+import Observation
+import SwiftUI
+
+/// The App Store delivers updates, so this build has no updater. The stand-in keeps the menus and
+/// settings the same in both.
+@Observable
+final class AppUpdater {
+    static let isAvailable = false
+    var automaticallyChecksForUpdates = false
+}
+
+struct UpdateButton: View {
+    let updater: AppUpdater
+    var body: some View { EmptyView() }
+}
+#else
 import AppKit
 import Combine
 import Observation
 import Sparkle
 import SwiftUI
 
-/// Sparkle updates, from the feed in Config/Info.plist (SUFeedURL). Updates must be signed with
+/// Sparkle updates for the direct download, from the feed in Config/Info.plist (SUFeedURL). Updates must be signed with
 /// the EdDSA key in the release Mac's keychain (account "switchboard"); see Tools/release.sh.
 @Observable
 final class AppUpdater: NSObject, SPUStandardUserDriverDelegate {
+    static let isAvailable = true
+
     @ObservationIgnored private var controller: SPUStandardUpdaterController!
     @ObservationIgnored private var cancellable: AnyCancellable?
 
@@ -66,3 +85,4 @@ struct UpdateButton: View {
             .disabled(!updater.canCheckForUpdates)
     }
 }
+#endif

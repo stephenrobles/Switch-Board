@@ -92,19 +92,22 @@ final class AtemDiscovery {
     }
 }
 
-/// Which ATEM to connect to: one found by name, or one at an address the person typed.
+/// Which ATEM to connect to: one found by name, one at an address the person typed, or the simulated one.
 nonisolated enum SwitcherTarget: Codable, Equatable, Sendable {
     case discovered(name: String)
     case address(String)
+    case demo
 
     var displayName: String {
         switch self {
         case .discovered(let name): name
         case .address(let address): address
+        case .demo: DemoSwitcher.modelName
         }
     }
 
-    var endpoint: NWEndpoint {
+    /// Nil for the demo, which isn't on the network.
+    var endpoint: NWEndpoint? {
         switch self {
         case .discovered(let name):
             return AtemDiscovery.endpoint(named: name)
@@ -112,6 +115,8 @@ nonisolated enum SwitcherTarget: Codable, Equatable, Sendable {
             let parts = address.split(separator: ":")
             let port = parts.count == 2 ? NWEndpoint.Port(String(parts[1])) : nil
             return .hostPort(host: NWEndpoint.Host(String(parts.first ?? "")), port: port ?? AtemSocket.defaultPort)
+        case .demo:
+            return nil
         }
     }
 

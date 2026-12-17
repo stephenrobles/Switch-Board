@@ -35,9 +35,11 @@ struct SettingsView: View {
                 }
                 Toggle("Keep the MultiView window on top", isOn: $preferences.keepsMultiviewOnTop)
             }
-            Section("Updates") {
-                Toggle("Check for updates automatically", isOn: $updater.automaticallyChecksForUpdates)
-                UpdateButton(updater: updater)
+            if AppUpdater.isAvailable {
+                Section("Updates") {
+                    Toggle("Check for updates automatically", isOn: $updater.automaticallyChecksForUpdates)
+                    UpdateButton(updater: updater)
+                }
             }
         }
         .formStyle(.grouped)

@@ -34,7 +34,7 @@ final class AppModel {
     /// Set by `AppCommands`, so shortcuts can open windows too.
     @ObservationIgnored var openWindow: ((String) -> Void)?
 
-    @ObservationIgnored private var socket: AtemSocket?
+    @ObservationIgnored private var socket: SwitcherLink?
     /// Goes up with every connect, so late events from an earlier connection are ignored.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var activity: NSObjectProtocol?
@@ -43,6 +43,7 @@ final class AppModel {
     @ObservationIgnored private var paced: [String: PacedSend] = [:]
 
     var isReady: Bool { connection == .connected && state.isReady }
+    var isDemo: Bool { target == .demo }
 
     /// Why the ATEM can't be used yet, or nil when it can.
     var connectionNote: String? {
@@ -82,15 +83,21 @@ final class AppModel {
         state = SwitcherState()
         connection = .connecting
         lastAction = nil
-        preferences.lastTarget = target
+        // The demo is for a look around, so the real ATEM and its names are what's remembered.
+        if target != .demo { preferences.lastTarget = target }
 
-        let socket = AtemSocket(endpoint: target.endpoint) { [weak self] event in
+        let onEvent: @Sendable (AtemSocket.Event) -> Void = { [weak self] event in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard let self, self.generation == generation else { return }
                     self.handle(event)
                 }
             }
+        }
+        let socket: SwitcherLink = if let endpoint = target.endpoint {
+            AtemSocket(endpoint: endpoint, onEvent: onEvent)
+        } else {
+            DemoSwitcher(onEvent: onEvent)
         }
         self.socket = socket
         socket.start()
@@ -104,10 +111,10 @@ final class AppModel {
         generation += 1
         socket?.stop()
         socket = nil
+        if isDemo { use(preferences.profile ?? .atemMiniPro) } else { preferences.lastTarget = nil }
         target = nil
         address = nil
         connection = .disconnected
-        preferences.lastTarget = nil
         stopClock()
         meters.reset()
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
@@ -140,9 +147,13 @@ final class AppModel {
     private func updateProfile() {
         let new = state.profile
         guard new != profile else { return }
+        use(new)
+        if !isDemo { preferences.profile = new }
+    }
+
+    private func use(_ new: SwitcherProfile) {
         profile = new
         catalog = ActionCatalog(profile: new)
-        preferences.profile = new
     }
 
     /// The ATEM only reports how long it has been streaming or recording when asked.

@@ -44,6 +44,11 @@ SWITCH FROM ANY APP
 • Let shortcuts work while your notes or slides are in front
 • Hide the menu bar icon, the Dock icon or both
 
+ADD IT TO YOUR AUTOMATIONS
+• Run any action from AppleScript, a shell script or any automation app that can run one
+• Right-click a button to copy the script for it, ready to paste
+• Scripts can also read what is on Program and Preview, and whether you are connected, streaming or recording
+
 EVERY BUTTON IN REACH
 • Program, Preview and transitions are always in view
 • Keys, picture in picture, audio, media, macros, outputs and cameras are in tabs underneath
@@ -95,6 +100,9 @@ The first version on the App Store.
   to show that device's live picture. Nothing is recorded or sent anywhere. The demo does not need it.
   Menu bar: the app keeps running in the menu bar and the Dock after its windows are closed, so that its
   keyboard shortcuts keep working. Settings hides either icon. Quit is in both menus.
+  AppleScript: other apps can run the app's own actions and read its state (SwitchBoard.sdef has one command
+  and a few read-only properties). The app itself sends no Apple events and controls no other app. To try it,
+  right-click any button in the demo, choose Copy AppleScript, and run it in Script Editor.
   The app makes no internet connections and collects no data.
 
 ## Screenshots
